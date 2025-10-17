@@ -5,11 +5,11 @@
 // Constants
 #define COMMAND_OFFSET 0
 #define DATA_OFFSET 4
-#define DEFAULT_I2C_FREQ 400000 // 400 kHz
+#define DEFAULT_I2C_FREQ 200000 // 200 kHz
 
 // Constructor
 Trill::Trill() : i2c(nullptr), i2c_address(0), mode(AUTO), device_type(NONE), firmware_version(0), numChannels(0),
-                 posRescale(0), sizeRescale(0) {}
+                 posRescale(1), sizeRescale(1) {}
 
 // Destructor
 Trill::~Trill()
@@ -20,6 +20,10 @@ Trill::~Trill()
 // Setup function
 int Trill::setup(i2c_inst_t *i2c_instance, uint sda_pin, uint scl_pin, Device device, uint8_t address)
 {
+
+    rawData.resize(0);
+	rawData.resize(30);
+
     i2c = i2c_instance;
     i2c_address = address;
 
@@ -32,6 +36,7 @@ int Trill::setup(i2c_inst_t *i2c_instance, uint sda_pin, uint scl_pin, Device de
 
     // Identify the device
     device_type = device;
+    printf("device init is: %d\n", device_type);
     if (identify() != 0)
     {
         printf("Failed to identify Trill device.\n");
@@ -39,7 +44,7 @@ int Trill::setup(i2c_inst_t *i2c_instance, uint sda_pin, uint scl_pin, Device de
     }
 
     // Set default mode
-    if (setMode(CENTROID) != 0)
+    if (setMode(RAW) != 0)
     {
         printf("Failed to set mode.\n");
         return -1;
@@ -67,7 +72,7 @@ int Trill::readBytes(uint8_t offset, uint8_t *data, size_t size)
     int result = i2c_write_blocking(i2c, i2c_address, &offset, 1, true);
     if (result < 0)
     {
-        printf("Failed to set read offset.\n");
+        // printf("Failed to set read offset.\n");
         return result;
     }
 
@@ -75,7 +80,7 @@ int Trill::readBytes(uint8_t offset, uint8_t *data, size_t size)
     result = i2c_read_blocking(i2c, i2c_address, data, size, false);
     if (result < 0)
     {
-        printf("I2C read failed.\n");
+        // printf("I2C read failed.\n");
     }
     return result;
 }
@@ -116,18 +121,25 @@ int Trill::setMode(Mode new_mode)
         return -1;
     }
     mode = new_mode;
+    printf("mode set to: %d", mode);
     return 0;
 }
 
 // Read I2C data
 int Trill::readI2C()
 {
-    size_t dataSize = 20; // Default length for CENTROID mode
+    size_t dataSize = 60; // Default length for CENTROID mode
     if (device_type == SQUARE || device_type == HEX)
     {
         dataSize = 32; // Length for 2D devices
     }
     dataBuffer.resize(dataSize);
+
+    
+
+    uint8_t stuff = *dataBuffer.data();
+    printf("size: %d", stuff);
+
 
     if (readBytes(DATA_OFFSET, dataBuffer.data(), dataSize) < 0)
     {
@@ -187,6 +199,7 @@ void Trill::printDetails()
 {
     printf("Trill Device Details:\n");
     printf("  Type: %d\n", device_type);
+    printf("  Mode: %d\n", mode);
     printf("  Firmware: %d\n", firmware_version);
     printf("  Address: 0x%02X\n", i2c_address);
 }

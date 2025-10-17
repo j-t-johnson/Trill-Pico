@@ -75,5 +75,7 @@ public:
 
     // Utility functions
     void printDetails();
+
+    std::vector<float> rawData;
 };
 #endif // TRILL_H
