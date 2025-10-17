@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include "pico/stdlib.h"
-
+#include "hardware/i2c.h"
+#include "hardware/adc.h"
 #include "Trill.h"
 
 Trill trill;
@@ -12,7 +13,7 @@ int main() {
     // Initialize Trill device
     // setup(i2c_bus, device, i2c_address);
     // if (trill.setup(I2C_PORT, I2C_SDA, I2C_SCL, Trill::SQUARE, 0x28) != 0) {
-    if (trill.setup(0, Trill::SQUARE, 0x28) != 0) {
+    if (trill.setup(0, Trill::CRAFT, 0x30) != 0) {
         printf("Failed to initialize Trill device.\n");
         return -1;
     }
