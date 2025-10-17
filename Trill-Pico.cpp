@@ -7,8 +7,12 @@
 Trill trill;
 
 int main() {
+    sleep_ms(1000);
+
     // Initialize serial output and I2C
     stdio_init_all();
+
+    sleep_ms(5000);
 
     // Initialize Trill device
     // setup(i2c_bus, device, i2c_address);

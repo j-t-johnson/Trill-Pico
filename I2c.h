@@ -6,7 +6,7 @@
 #include "hardware/i2c.h"
 #include "pico/stdlib.h"
 
-#define I2C_PORT i2c0
+// #define I2C_PORT i2c0
 #define I2C_SDA 0
 #define I2C_SCL 1
 
@@ -17,23 +17,27 @@ class I2c
 
 protected:
 	int i2C_address;
-	ssize_t readBytes(void* buf, size_t count);
-	ssize_t writeBytes(const void* buf, size_t count);
+  // i2c_inst_t* i2C_bus;
+	ssize_t readBytes(u_int8_t *buf, size_t count);
+	ssize_t writeBytes(u_int8_t *buf, u_int8_t count);
 	enum { kTimeout = 10 };
 	// I2C_HandleTypeDef* hi2c;
 public:
 	I2c(){};
 	I2c(I2c&&) = delete;
-	int initI2C_RW(int bus, int address, int file = -1);
+	int initI2C_RW(u_int8_t bus, int address, int file = -1);
 	int closeI2C();
 
 	virtual ~I2c();
 
 };
 
-inline int I2c::initI2C_RW(int bus, int address, int fileHnd)
+inline int I2c::initI2C_RW(u_int8_t bus, int address, int fileHnd)
 {
-  i2c_init(I2C_PORT, 400 * 1000);  // 400 kHz
+
+  printf("i2c initializing\n");
+
+  i2c_init(i2c0, 400 * 1000);  // 400 kHz
   gpio_set_function(I2C_SDA, GPIO_FUNC_I2C);
   gpio_set_function(I2C_SCL, GPIO_FUNC_I2C);
   gpio_pull_up(I2C_SDA);
@@ -41,7 +45,8 @@ inline int I2c::initI2C_RW(int bus, int address, int fileHnd)
 
   // extern I2C_HandleTypeDef hi2c2;
   // hi2c = &hi2c2;
-  i2C_address = address << 1;
+  i2C_address = address;
+  // i2C_bus = bus;
 	return 0;
 }
 
@@ -50,32 +55,41 @@ inline int I2c::closeI2C()
 	return 0;
 }
 
-inline ssize_t I2c::readBytes(void *buf, size_t count)
+inline ssize_t I2c::readBytes(u_int8_t *buf, size_t count)
 {
-  // HAL_StatusTypeDef ret = HAL_I2C_Master_Receive(hi2c, i2C_address, (uint8_t*)buf, count, kTimeout);
-  // if(HAL_OK == ret)
-  //   return count;
-  // else
-  //   return -1;
+  // // Set read offset
+  // int result = i2c_write_blocking(i2c0, i2C_address, &offset, 1, true);
+  // if (result < 0)
+  // {
+  //   printf("Failed to set read offset.\n");
+  //   return result;
+  // }
 
-  return 0;
+  // Read data
+  int result = i2c_read_blocking(i2c0, i2C_address, buf, count, false);
+  if (result < 0)
+  {
+    printf("I2C read failed.\n");
+  }
+  return result;
 }
 
-inline ssize_t I2c::writeBytes(const void *buf, size_t count)
+inline ssize_t I2c::writeBytes(u_int8_t *buf, u_int8_t count)
 {
-  // HAL_StatusTypeDef ret = HAL_I2C_Master_Transmit(hi2c, i2C_address, (uint8_t*)buf, count, kTimeout);
-  // if(HAL_OK == ret)
-  //   return count;
-  // else
-  //   return -1;
 
-  return 0;
+  // int result = i2c_write_blocking(I2C_PORT, 0x30, buf, count, false);
+  int result = i2c_write_blocking(i2c0, i2C_address, buf, count, false);
+  if (result < 0)
+  {
+    printf("I2C write failed.\n");
+  }
+  return result;
 }
 
 inline I2c::~I2c(){}
 
-// inline int usleep(useconds_t us)
-// {
-//   HAL_Delay((us + 999) / 1000);
-//   return 0;
-// }
+inline int usleep(useconds_t us)
+{
+  sleep_ms(us);
+  return 0;
+}

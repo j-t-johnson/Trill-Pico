@@ -153,7 +153,7 @@ int Trill::setup(unsigned int i2c_bus, Device device, uint8_t i2c_address)
 			defaults.name.c_str());
 		return -2;
 	}
-	if(initI2C_RW(i2c_bus, i2c_address, -1)) {
+	if(initI2C_RW(0, i2c_address, -1)) {
 		fprintf(stderr, "Unable to initialise I2C communication\n");
 		return 1;
 	}
@@ -239,7 +239,7 @@ Trill::Device Trill::probe(unsigned int i2c_bus, uint8_t i2c_address)
 {
 	Trill t;
 	t.quiet = true;
-	if(t.initI2C_RW(i2c_bus, i2c_address, -1)) {
+	if(t.initI2C_RW(0, i2c_address, -1)) {
 		return Trill::NONE;
 	}
 	if(t.identify() != 0) {
@@ -374,7 +374,7 @@ int Trill::readBytesFrom(const uint8_t offset, i2c_char_t& byte, const char* nam
 	return readBytesFrom(offset, &byte, sizeof(byte), name);
 }
 
-int Trill::readBytesFrom(const uint8_t offset, i2c_char_t* data, size_t size, const char* name)
+int Trill::readBytesFrom( uint8_t offset, i2c_char_t* data, size_t size, const char* name)
 {
 	if(offset != currentReadOffset)
 	{
