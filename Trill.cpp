@@ -128,17 +128,12 @@ int Trill::setMode(Mode new_mode)
 // Read I2C data
 int Trill::readI2C()
 {
-    size_t dataSize = 60; // Default length for CENTROID mode
+    size_t dataSize = 30; // Default length for CENTROID mode
     if (device_type == SQUARE || device_type == HEX)
     {
         dataSize = 32; // Length for 2D devices
     }
     dataBuffer.resize(dataSize);
-
-    
-
-    uint8_t stuff = *dataBuffer.data();
-    printf("size: %d", stuff);
 
 
     if (readBytes(DATA_OFFSET, dataBuffer.data(), dataSize) < 0)
@@ -146,7 +141,17 @@ int Trill::readI2C()
         return -1;
     }
 
+    for (size_t i = 0; i < dataBuffer.size(); i++)
+    {
+        printf("%d ", dataBuffer[i]);
+    }
+    printf("\n");
+
     return 0;
+}
+
+uint8_t* Trill::getTouchData() {
+    return dataBuffer.data();
 }
 
 // Get the number of touches
@@ -202,4 +207,37 @@ void Trill::printDetails()
     printf("  Mode: %d\n", mode);
     printf("  Firmware: %d\n", firmware_version);
     printf("  Address: 0x%02X\n", i2c_address);
+}
+
+int Trill::setPrescaler(uint8_t prescaler) {
+    uint8_t command[3] = {0, 3, static_cast<uint8_t>(prescaler)};
+    printf("\nsetting prescaler: %d", prescaler);
+    int result = writeBytes(command, sizeof(command));
+    printf("\nprescaler result: %d", result);
+    if (result < 0)
+    {
+        return -1;
+    }
+    return 0;
+}
+
+int Trill::setNoiseThreshold(float threshold) {
+
+    threshold = threshold * (1 << 16);
+	if(threshold > 255)
+		threshold = 255;
+	if(threshold < 0)
+		threshold = 0;
+
+    uint8_t command[3] = {0, 4, static_cast<uint8_t>(threshold + 0.5)};
+    printf("\nsetting thresh: %d", threshold);
+
+    int result = writeBytes(command, sizeof(command));
+    printf("\nprescaler result: %d", result);
+    
+    if (result < 0)
+    {
+        return -1;
+    }
+    return 0;
 }

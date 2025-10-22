@@ -57,6 +57,7 @@ target_include_directories(Trill-Pico PRIVATE
 target_link_libraries(Trill-Pico 
         hardware_i2c
         hardware_adc
+        hardware_pwm
         )
 
 pico_add_extra_outputs(Trill-Pico)

@@ -73,8 +73,36 @@ public:
     float touchLocation(uint8_t touch_num);
     float touchSize(uint8_t touch_num);
 
+    uint8_t* getTouchData();
+
     // Utility functions
     void printDetails();
+    /**
+	* Set the prescaler value for the capacitive scanning.
+	* This triggers a call to `CSD_SetPrescaler(prescaler)`
+	* on the device.
+	*
+	* @param prescaler The prescaler value. Valid values are
+	* between 0 and 8, inclusive, and map directly to values
+	* `CSD_PRESCALER_1` to `CSD_PRESCALER_256`.
+	* \copydoc TAGS_canonical_return
+    */
+	int setPrescaler(uint8_t prescaler);
+    /**
+		 * Set the noise threshold for the capacitive channels.
+		 *
+		 * When a channel's scan returns a value smaller than the
+		 * threshold, its value is set to 0.
+		 *
+		 * @param threshold the noise threshold level. Valid values are
+		 * between 0 and `255.0/(1 << numBits)`.
+		 * The value is internally converted to an 8-bit integer by
+		 * multiplying it times `1 << numBits` before being sent to the device.
+		 * On the device, the received value is used to set the
+		 * `CSD_bNoiseThreshold` variable.
+		 * @return 0 on success, or an error code otherwise.
+		 */
+		int setNoiseThreshold(float threshold);
 
     std::vector<float> rawData;
 };
